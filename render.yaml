@@ -1,0 +1,71 @@
+services:
+  - type: web
+    name: twiggy-commerce
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /health/ready
+    envVars:
+      - key: SERVICE
+        value: commerce-api
+      - key: APP_ENV
+        value: production
+      - key: SENTRY_DSN
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+  - type: web
+    name: twiggy-mcp
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /health/ready
+    envVars:
+      - key: SERVICE
+        value: mcp-server
+      - key: APP_ENV
+        value: production
+      - key: SENTRY_DSN
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: COMMERCE_API_URL
+        sync: false
+      - key: MCP_ALLOWED_HOSTS
+        sync: false
+  - type: web
+    name: twiggy-genie
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /health/ready
+    envVars:
+      - key: SERVICE
+        value: genie-agent
+      - key: APP_ENV
+        value: production
+      - key: SENTRY_DSN
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: COMMERCE_API_URL
+        sync: false
+      - key: MCP_SERVER_URL
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        sync: false

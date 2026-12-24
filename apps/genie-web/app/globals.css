@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f3f6f1;
+  --color-slip: #ffffff;
+  --color-ink: #17251d;
+  --color-leaf: #12633f;
+  --color-haldi: #f2b318;
+  --color-chilli: #b3341f;
+  --font-sans: "Bricolage Grotesque", system-ui, sans-serif;
+}
+body { @apply bg-paper text-ink font-sans; }
+input { @apply w-full rounded-md border border-ink/25 bg-slip px-3 py-2; }
+button { @apply cursor-pointer rounded-md px-4 py-2 font-semibold disabled:opacity-50; }
+:focus-visible { outline: 3px solid var(--color-haldi); outline-offset: 2px; }
+/* Torn edge of a kitchen order slip */
+.slip {
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  padding-bottom: 1.5rem;
+}

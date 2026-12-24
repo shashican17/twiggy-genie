@@ -1,0 +1,54 @@
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports: ["127.0.0.1:27017:27017"]
+    volumes: ["mongo-data:/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}).ok }"]
+      interval: 5s
+      retries: 20
+  commerce-api:
+    build: {context: ., args: {SERVICE: commerce-api}}
+    env_file: .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/?replicaSet=rs0
+    ports: ["127.0.0.1:8000:8000"]
+    restart: unless-stopped
+    depends_on:
+      mongo: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 10s
+      retries: 5
+  mcp-server:
+    build: {context: ., args: {SERVICE: mcp-server}}
+    env_file: .env
+    environment:
+      COMMERCE_API_URL: http://commerce-api:8000
+      MONGODB_URI: mongodb://mongo:27017/?replicaSet=rs0
+    ports: ["127.0.0.1:8001:8000"]
+    restart: unless-stopped
+    depends_on:
+      mongo: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 10s
+      retries: 5
+  genie-agent:
+    build: {context: ., args: {SERVICE: genie-agent}}
+    env_file: .env
+    environment:
+      COMMERCE_API_URL: http://commerce-api:8000
+      MCP_SERVER_URL: http://mcp-server:8000/mcp
+      MONGODB_URI: mongodb://mongo:27017/?replicaSet=rs0
+    ports: ["127.0.0.1:8002:8000"]
+    restart: unless-stopped
+    depends_on:
+      mongo: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 10s
+      retries: 5
+volumes:
+  mongo-data:
