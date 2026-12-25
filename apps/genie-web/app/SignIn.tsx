@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { call, Session } from "./api";
+import GoogleButton from "./GoogleButton";
 
 const GUEST = { diet: "veg", allergens: [], city: "Bengaluru", budget: 500 };
 
@@ -11,6 +12,7 @@ const session = (t: Tokens): Session => ({ access: t.access_token, refresh: t.re
 
 export default function SignIn({ onSession }: { onSession: (s: Session) => void }) {
   const [joining, setJoining] = useState(false);
+  const [credential, setCredential] = useState(""); // set for a first-time Google user
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -41,6 +43,12 @@ export default function SignIn({ onSession }: { onSession: (s: Session) => void 
             allergens: f.getAll("allergens"),
             default_budget: Number(f.get("budget")),
           };
+          if (credential) {
+            return void run(async () =>
+              session(await call<Tokens>("/api/v1/auth/google", undefined,
+                { credential, profile })),
+            );
+          }
           run(async () =>
             session(
               await call<Tokens>(`/api/v1/auth/${joining ? "signup" : "login"}`, undefined, {
@@ -78,10 +86,14 @@ export default function SignIn({ onSession }: { onSession: (s: Session) => void 
               aria-label="Usual budget in rupees" />
           </>
         )}
+        {!credential && (
+          <>
         <input type="email" required placeholder="Email" aria-label="Email" value={email}
           onChange={(e) => setEmail(e.target.value)} />
         <input type="password" required minLength={8} placeholder="Password" aria-label="Password"
           value={password} onChange={(e) => setPassword(e.target.value)} />
+          </>
+        )}
         <button className="w-full bg-leaf text-white">
           {joining ? "Create account" : "Sign in"}
         </button>
@@ -99,6 +111,18 @@ export default function SignIn({ onSession }: { onSession: (s: Session) => void 
       >
         Try as a vegetarian guest in Bengaluru
       </button>
+      <GoogleButton onCredential={async (c) => {
+        setError("");
+        try {
+          const r = await call<Tokens & { needs_profile?: boolean }>(
+            "/api/v1/auth/google", undefined, { credential: c });
+          if (!r.needs_profile) return onSession(session(r));
+          setCredential(c);
+          setJoining(true);
+        } catch (e) {
+          setError((e as Error).message);
+        }
+      }} />
       {error && <p role="alert" className="text-chilli">{error}</p>}
     </main>
   );

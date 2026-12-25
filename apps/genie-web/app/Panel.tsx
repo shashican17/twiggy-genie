@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { call, Preview, rupees, Turn } from "./api";
+import GoogleButton from "./GoogleButton";
 import Tracker from "./Tracker";
 
 type Chat = { id: string; title: string };
@@ -187,6 +188,15 @@ export default function Panel({ token, disabled, onOpen }: Props) {
               Restore forgotten dishes
             </button>
           )}
+        </section>
+      )}
+      {tab === "Profile" && (
+        <section className="mt-2 rounded-lg bg-slip p-3">
+          <h2 className="font-semibold">Link Google sign-in</h2>
+          <GoogleButton onCredential={(credential) => act(async () => {
+            await call("/api/v1/auth/google/link", token, { credential });
+            setNote("Google account linked");
+          })} />
         </section>
       )}
     </nav>
