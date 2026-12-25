@@ -8,6 +8,7 @@ import Panel from "./Panel";
 import SignIn from "./SignIn";
 import Slip from "./Slip";
 import Tracker from "./Tracker";
+import Voice from "./Voice";
 
 type Reply = {
   conversation_id: string;
@@ -182,6 +183,8 @@ export default function Page() {
             </div>
           )}
         </div>
+        <Voice disabled={busy} onText={setText}
+          reply={turns.findLast((t) => t.role === "genie")?.text ?? ""} />
         <form className="sticky bottom-0 flex gap-2 bg-paper py-3"
           onSubmit={(e) => { e.preventDefault(); if (text.trim() && !busy) send(); }}>
           <input value={text} maxLength={2000} aria-label="Message"

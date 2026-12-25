@@ -89,3 +89,9 @@ This is its only database access.
 - The model interprets Hinglish. Allergies stated in chat are also detected by pattern, kept for the
   conversation, and enforced by code on dish search and cart additions.
 - The detector is not exhaustive. It does not re-check items added before the allergy was mentioned.
+
+## Voice (Milestone 16)
+- Browser speech recognition and synthesis behind the `SpeechProvider` interface; no API keys.
+- Recognition is `en-IN`, so Hinglish arrives in Roman letters and chat allergy detection applies.
+- The transcript goes to the message box for review. Speech never places an order: Confirm is a click.
+- Some browsers lack recognition, and some send audio to the browser vendor's servers.
