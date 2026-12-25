@@ -101,3 +101,7 @@ This is its only database access.
 - Cached 15 minutes in memory. After a failure, data under 2 hours old is marked stale.
 - Exposed as `get_weather` (MCP). It only suggests searches; all ordering rules still apply.
 - The free API is for non-commercial use and requires attribution.
+
+## Time of day (Milestone 18)
+- Asia/Kolkata time picks breakfast, lunch, evening snacks, dinner or late night.
+- `/api/v1/meal-period` returns only ideas orderable now; exposed as `get_meal_period` (MCP).

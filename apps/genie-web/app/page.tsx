@@ -4,6 +4,7 @@ import {
   ApiError, Bill, call, Preview, readSession, saveSession, Session, Step, stream, Turn,
 } from "./api";
 import Cards from "./Cards";
+import Meal from "./Meal";
 import Panel from "./Panel";
 import SignIn from "./SignIn";
 import Slip from "./Slip";
@@ -150,6 +151,7 @@ export default function Page() {
           </div>
         </header>
         <Weather token={token} />
+        <Meal token={token} onPick={setText} />
         <Panel token={token} disabled={busy} onOpen={(id, past, pending) => {
           setConversation(id);
           setTurns(past);

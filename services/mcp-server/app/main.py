@@ -305,6 +305,12 @@ async def get_weather(ctx: Context) -> Result:
     return await call(ctx, "GET", "/api/v1/weather")
 
 
+@mcp.tool()
+async def get_meal_period(ctx: Context) -> Result:
+    """Local meal time, with dish ideas the user can order now and their fastest ETA."""
+    return await call(ctx, "GET", "/api/v1/meal-period")
+
+
 mcp_app = mcp.streamable_http_app(
     stateless_http=True,
     json_response=True,
