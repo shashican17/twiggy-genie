@@ -11,6 +11,7 @@ from app.meals import router as meals
 from app.order_routes import router as orders
 from app.orders import run_simulator
 from app.preferences import router as preferences
+from app.recommend import router as recommend
 from app.routes import router
 from app.weather import router as weather
 
@@ -44,3 +45,4 @@ app.include_router(orders)
 app.include_router(preferences)
 app.include_router(weather)
 app.include_router(meals)
+app.include_router(recommend)

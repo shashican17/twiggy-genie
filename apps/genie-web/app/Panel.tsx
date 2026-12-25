@@ -4,7 +4,9 @@ import { call, Preview, rupees, Turn } from "./api";
 import Tracker from "./Tracker";
 
 type Chat = { id: string; title: string };
-type Order = { order_id: string; status: string; total_paise: number; restaurant_id: string };
+type Order = {
+  order_id: string; status: string; total_paise: number; restaurant_id: string; rating?: number;
+};
 type Profile = {
   diet: string; allergens: string[]; default_budget: number;
   city: string; address: { line1: string };
@@ -88,6 +90,19 @@ export default function Panel({ token, disabled, onOpen }: Props) {
               <span>{o.order_id}</span>
               <span>{o.status.replaceAll("_", " ").toLowerCase()}</span>
               <span>{rupees(o.total_paise)}</span>
+              {o.status === "DELIVERED" && (
+                <select aria-label={`Rate order ${o.order_id}`} value={o.rating ?? ""}
+                  onChange={(e) => {
+                    const stars = Number(e.target.value);
+                    act(async () => {
+                      await call(`/api/v1/orders/${o.order_id}/rating`, token, { stars });
+                      await loadOrders();
+                    });
+                  }}>
+                  <option value="" disabled>Rate</option>
+                  {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}/5</option>)}
+                </select>
+              )}
               {!["DELIVERED", "CANCELLED"].includes(o.status) && (
                 <Tracker token={token} orderId={o.order_id} />
               )}

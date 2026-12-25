@@ -105,3 +105,8 @@ This is its only database access.
 ## Time of day (Milestone 18)
 - Asia/Kolkata time picks breakfast, lunch, evening snacks, dinner or late night.
 - `/api/v1/meal-period` returns only ideas orderable now; exposed as `get_meal_period` (MCP).
+
+## Personalization (Milestone 19)
+- `/api/v1/recommendations` scores orderable dishes within the profile budget: repeat orders, own
+  ratings (per order), restaurant, cuisine, time of day and usual spend. Each result lists why.
+- Exposed as `get_recommendations` (MCP). Delivered orders can be rated 1 to 5.
