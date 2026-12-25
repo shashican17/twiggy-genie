@@ -95,3 +95,9 @@ This is its only database access.
 - Recognition is `en-IN`, so Hinglish arrives in Roman letters and chat allergy detection applies.
 - The transcript goes to the message box for review. Speech never places an order: Confirm is a click.
 - Some browsers lack recognition, and some send audio to the browser vendor's servers.
+
+## Weather (Milestone 17)
+- commerce-api reads Open-Meteo for the delivery coordinates, rounded to about 1 km; no API key.
+- Cached 15 minutes in memory. After a failure, data under 2 hours old is marked stale.
+- Exposed as `get_weather` (MCP). It only suggests searches; all ordering rules still apply.
+- The free API is for non-commercial use and requires attribution.

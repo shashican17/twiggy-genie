@@ -9,6 +9,7 @@ import SignIn from "./SignIn";
 import Slip from "./Slip";
 import Tracker from "./Tracker";
 import Voice from "./Voice";
+import Weather from "./Weather";
 
 type Reply = {
   conversation_id: string;
@@ -148,6 +149,7 @@ export default function Page() {
             <button onClick={signOut}>Sign out</button>
           </div>
         </header>
+        <Weather token={token} />
         <Panel token={token} disabled={busy} onOpen={(id, past, pending) => {
           setConversation(id);
           setTurns(past);

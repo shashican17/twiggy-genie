@@ -296,6 +296,15 @@ async def get_preferences(ctx: Context) -> Result:
     return await call(ctx, "GET", "/api/v1/users/me/preferences")
 
 
+@mcp.tool()
+async def get_weather(ctx: Context) -> Result:
+    """Current weather at the delivery address, with dish ideas to search for.
+
+    If available is false, do not describe the weather. If stale is true, say it may be out of date.
+    """
+    return await call(ctx, "GET", "/api/v1/weather")
+
+
 mcp_app = mcp.streamable_http_app(
     stateless_http=True,
     json_response=True,

@@ -11,6 +11,7 @@ from app.order_routes import router as orders
 from app.orders import run_simulator
 from app.preferences import router as preferences
 from app.routes import router
+from app.weather import router as weather
 
 
 @asynccontextmanager
@@ -40,3 +41,4 @@ app.include_router(router)
 app.include_router(accounts)
 app.include_router(orders)
 app.include_router(preferences)
+app.include_router(weather)
