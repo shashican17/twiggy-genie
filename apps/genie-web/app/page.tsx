@@ -158,7 +158,8 @@ export default function Page() {
             <div key={n} className={turn.role === "user" ? "text-right" : ""}>
               <p className={`inline-block max-w-prose whitespace-pre-wrap rounded-lg px-4 py-2 text-left ${
                 turn.role === "user" ? "bg-leaf text-white" : "bg-slip"}`}>
-                {turn.text}
+                {/* Bold only; everything else stays plain text. */}
+                {turn.text.split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}
               </p>
               {turn.orderId && <Tracker token={token} orderId={turn.orderId} />}
               <Cards trace={turn.trace} disabled={busy} onPick={(t) => setText(t)} />

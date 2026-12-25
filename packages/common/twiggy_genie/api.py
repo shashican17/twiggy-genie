@@ -18,6 +18,7 @@ from twiggy_common.llm import LLMError, Router, configured
 from twiggy_common.ratelimit import enforce
 
 from twiggy_genie.agent import build, trim
+from twiggy_genie.restrictions import stated_allergens
 
 router = APIRouter()
 log = logging.getLogger("twiggy")
@@ -148,8 +149,9 @@ async def run_turn(body: Chat, me: dict, db, s: Settings, model: Router, emit=No
         "provider": None,
         "usage": {"input_tokens": 0, "output_tokens": 0, "llm_ms": 0, "model": None},
     }
+    avoid = sorted(set(old.get("avoid", [])) | stated_allergens(body.message))
     async with tool_session(s, me["authorization"]) as (call, tools):
-        graph = build(model, call, tools, me, s.agent_max_steps, emit)
+        graph = build(model, call, tools, me, s.agent_max_steps, emit, avoid)
         # Errors are returned, not raised, so the MCP session can close cleanly.
         try:
             result, failed = await graph.ainvoke(state, {"recursion_limit": 50}), None
@@ -160,13 +162,14 @@ async def run_turn(body: Chat, me: dict, db, s: Settings, model: Router, emit=No
 
     reply = result["messages"][-1]
     if reply["role"] != "assistant" or reply.get("tool_calls"):
-        reply = {"role": "assistant", "content": "I stopped after too many steps. Please retry."}
+        reply = {"role": "assistant", "content": "I stopped after too many steps. Some changes may have been made, so check your cart."}
         result["messages"].append(reply)
     new = {
         "_id": old["_id"],
         "user_id": me["user_id"],
         "messages": result["messages"],
         "pending": result["pending"],
+        "avoid": avoid,
         "version": old["version"] + 1,
         "title": old.get("title") or body.message[:60],
         "updated_at": datetime.now(UTC),

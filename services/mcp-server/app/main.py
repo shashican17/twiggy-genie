@@ -220,10 +220,14 @@ async def get_menu(ctx: Context, restaurant_id: RestaurantId) -> Menu:
 
 @mcp.tool()
 async def add_to_cart(
-    ctx: Context, dish_id: DishId, quantity: Annotated[int, Field(ge=1, le=50)] = 1
+    ctx: Context,
+    dish_id: DishId,
+    quantity: Annotated[int, Field(ge=1, le=50)] = 1,
+    exclude_allergens: list[Allergen] | None = None,
 ) -> Cart:
     """Add a dish. Rejected if it breaks diet, allergen, city or opening-hours rules."""
     body = {"dish_id": dish_id, "quantity": quantity}
+    body["exclude_allergens"] = exclude_allergens or []
     return await call(ctx, "POST", "/api/v1/carts/items", json=body)
 
 

@@ -23,6 +23,7 @@ class Strict(BaseModel):
 class AddItem(Strict):
     dish_id: str = Field(max_length=20)
     quantity: int = Field(1, ge=1, le=MAX_QUANTITY)
+    exclude_allergens: list[str] = Field(default_factory=list, max_length=20)  # for this request
 
 
 class SetQuantity(Strict):
@@ -93,6 +94,8 @@ async def view_cart(user: User, db: Db, s: Config):
 @router.post("/carts/items")
 async def add_item(body: AddItem, user: User, db: Db, s: Config):
     dish = await orders.check_dish(db, s, user, body.dish_id)
+    if set(body.exclude_allergens) & set(dish["allergens"]):
+        raise HTTPException(409, f"{body.dish_id} contains an allergen you asked to avoid")
     cart = await db.carts.find_one({"_id": user["_id"]})
     if cart and cart["restaurant_id"] != dish["restaurant_id"]:
         raise HTTPException(409, "Cart holds another restaurant's items. Empty it first")

@@ -84,3 +84,8 @@ External MCP clients ------------------------------------------> mcp-server
 ## Tool execution logs
 mcp-server writes each call's user, tool, outcome and latency to MongoDB, kept 30 days.
 This is its only database access.
+
+## Hinglish (Milestone 15)
+- The model interprets Hinglish. Allergies stated in chat are also detected by pattern, kept for the
+  conversation, and enforced by code on dish search and cart additions.
+- The detector is not exhaustive. It does not re-check items added before the allergy was mentioned.

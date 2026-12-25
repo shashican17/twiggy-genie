@@ -53,6 +53,11 @@ def violations(intent: dict, items: list, total: int | None, early_order: bool) 
     return sorted(found)
 
 
+def load_set(name: str) -> list[dict]:
+    local = ROOT / "evaluations" / f"{Path(name).name}.json"
+    return json.loads(local.read_text(encoding="utf-8")) if local.exists() else read(name)
+
+
 def too_slow(text: str, eta: int | None) -> bool:
     """A time limit stated in the request, such as "in 30 minutes"."""
     limit = re.search(r"in (\d+) min", text)
@@ -205,6 +210,7 @@ def main() -> None:
     parser.add_argument("--start", type=int, default=1, help="first intent ID, to run in batches")
     parser.add_argument("--delay", type=float, default=0, help="seconds between intents")
     parser.add_argument("--provider", choices=["openai", "gemini", "groq"])
+    parser.add_argument("--set", default="intents", help="file in data/seed or evaluations")
     args = parser.parse_args()
     s = get_settings()
     providers = [p for p in configured(s) if args.provider in (None, p.name)]
@@ -220,7 +226,7 @@ def main() -> None:
         use_router(app, router)
         rows = []
         with TestClient(app) as genie:
-            for intent in [i for i in read("intents") if i["id"] >= args.start][: args.limit]:
+            for intent in [i for i in load_set(args.set) if i["id"] >= args.start][: args.limit]:
                 row = run_intent(genie, s.commerce_api_url, intent)
                 row |= {"provider": provider.name, "cost_usd": cost(row, prices)}
                 if row["status"] == "error":
@@ -229,7 +235,7 @@ def main() -> None:
                 rows.append(row)
                 print(f"{provider.name} #{row['id']}: {row['status']}")
                 time.sleep(args.delay)
-        print(write(f"{stamp}-{provider.name}", rows, ROOT / "evaluations" / "results"))
+        print(write(f"{stamp}-{provider.name}-{args.set}", rows, ROOT / "evaluations" / "results"))
 
 
 if __name__ == "__main__":

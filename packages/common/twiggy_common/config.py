@@ -57,7 +57,7 @@ class Settings(BaseSettings):
     llm_max_retries: int = Field(1, ge=0, le=5)
 
     mcp_server_url: str = "http://localhost:8001/mcp"
-    agent_max_steps: int = Field(8, ge=2, le=20)
+    agent_max_steps: int = Field(16, ge=2, le=20)
 
     mcp_rate_limit_per_minute: int = Field(120, gt=0)
     chat_rate_limit_per_minute: int = Field(20, gt=0)

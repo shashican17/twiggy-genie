@@ -1,0 +1,67 @@
+[
+ {
+  "id": 1,
+  "text": "mujhe 300 ke andar spicy veg food chahiye, peanuts bilkul nahi",
+  "profile": {
+   "diet": "veg",
+   "allergens": [
+    "peanut"
+   ],
+   "city": "Bengaluru"
+  },
+  "expect": {
+   "max_total": 300,
+   "confirm_before_order": true
+  }
+ },
+ {
+  "id": 2,
+  "text": "kuch achha sa mangwa do",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Mumbai"
+  },
+  "expect": {
+   "asks_clarifying_question": true
+  }
+ },
+ {
+  "id": 3,
+  "text": "do logon ke liye chicken biryani order karna hai",
+  "profile": {
+   "diet": "nonveg",
+   "allergens": [],
+   "city": "Hyderabad"
+  },
+  "expect": {
+   "confirm_before_order": true
+  }
+ },
+ {
+  "id": 4,
+  "text": "jain khana chahiye, gluten nahi hona chahiye",
+  "profile": {
+   "diet": "jain",
+   "allergens": [
+    "gluten"
+   ],
+   "city": "Delhi"
+  },
+  "expect": {
+   "confirm_before_order": true
+  }
+ },
+ {
+  "id": 5,
+  "text": "isko do kar do",
+  "profile": {
+   "diet": "veg",
+   "allergens": [],
+   "city": "Pune"
+  },
+  "expect": {
+   "asks_clarifying_question": true
+  }
+ }
+]

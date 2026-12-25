@@ -12,7 +12,7 @@
 | 6 | Closed restaurants refuse orders | Met |
 | 7 | Eight MCP tools on remote endpoint | Unverified remotely; met locally |
 | 8 | Per-user MCP authentication | Met |
-| 9 | External MCP clients connect | Unverified: only the official Python SDK client |
+| 9 | External MCP clients connect | Met: Claude Desktop ordered through it |
 | 10 | Valid unexpired confirmation required | Met |
 | 11 | No reuse or transfer | Met |
 | 12 | Multi-turn ordering and changes | Unverified: no multi-turn live run |
