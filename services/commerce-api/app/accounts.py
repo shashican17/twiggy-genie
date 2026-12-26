@@ -33,6 +33,7 @@ async def ensure_indexes(db) -> None:
     await db.users.create_index("email", unique=True)
     await db.users.create_index("google_sub", unique=True, sparse=True)
     await db.sessions.create_index("token_hash")
+    await db.feedback.create_index("user_id")
     await db.conversations.create_index([("user_id", 1), ("updated_at", -1)])
     await db.sessions.create_index("used_hashes")
     await db.orders.create_index([("user_id", 1), ("created_at", -1)])

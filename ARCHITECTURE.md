@@ -143,3 +143,12 @@ hard filters (city, open, diet, allergens, price, spice, rating, ETA)
 - Without a key, index or working embeddings API, search is keyword-only (`semantic: false`).
 - Qdrant was not added: 46 vectors need no separate database, and `mongot` would require a newer
   MongoDB locally. The Atlas path is untested here.
+
+## Recommendations (V2 Milestone 2)
+```
+open restaurants in city -> diet, allergen, budget, spice, forgotten and disliked filters
+  -> fixed weights (history, ratings, likes, weather, meal time, spend) -> dishes + restaurants
+```
+- Weights are overridable with `RECOMMENDATION_WEIGHTS`. Feedback is per dish, and liking or
+  disliking also nudges other dishes of the same name.
+- Weather adds points only when available. It is a heuristic ranker, not a trained model.

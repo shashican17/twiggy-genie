@@ -328,6 +328,18 @@ async def get_recommendations(ctx: Context) -> Result:
     return await call(ctx, "GET", "/api/v1/recommendations")
 
 
+@mcp.tool()
+async def give_dish_feedback(
+    ctx: Context, dish_id: DishId, value: Annotated[int, Field(ge=-1, le=1)]
+) -> Result:
+    """Record that the user liked (1) or disliked (-1) a dish, or clear it (0).
+
+    Only when the user states an opinion.
+    """
+    body = {"dish_id": dish_id, "value": value}
+    return await call(ctx, "POST", "/api/v1/recommendations/feedback", json=body)
+
+
 mcp_app = mcp.streamable_http_app(
     stateless_http=True,
     json_response=True,

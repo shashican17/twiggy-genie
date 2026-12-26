@@ -21,7 +21,7 @@ MONGO = "mongodb://localhost:27017/?directConnection=true"
 TOOLS = {
     "search_restaurants", "get_menu", "add_to_cart", "view_cart", "preview_order",
     "place_order", "track_order", "cancel_order",
-    "update_cart_item", "search_dishes", "get_order_history", "get_preferences", "get_weather", "get_meal_period", "get_recommendations",
+    "update_cart_item", "search_dishes", "get_order_history", "get_preferences", "get_weather", "get_meal_period", "get_recommendations", "give_dish_feedback",
 }
 PROFILE = {"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 5000}
 

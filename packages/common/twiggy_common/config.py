@@ -68,6 +68,9 @@ class Settings(BaseSettings):
     embedding_model: str = "text-embedding-3-small"
     vector_backend: Literal["memory", "atlas"] = "memory"
 
+    # Overrides for ranking weights, e.g. {"weather": 0}
+    recommendation_weights: dict[str, float] = {}
+
     @model_validator(mode="after")
     def no_fake_clock_in_production(self):
         if self.app_env == "production" and self.clock_override:
