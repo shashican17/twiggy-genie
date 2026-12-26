@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import json
 import uuid
 from datetime import UTC, datetime
@@ -24,6 +25,7 @@ class AddItem(Strict):
     dish_id: str = Field(max_length=20)
     quantity: int = Field(1, ge=1, le=MAX_QUANTITY)
     exclude_allergens: list[str] = Field(default_factory=list, max_length=20)  # for this request
+    idempotency_key: str | None = Field(None, max_length=64)
 
 
 class SetQuantity(Strict):
@@ -62,10 +64,14 @@ def view(cart: dict | None, s) -> dict:
     }
 
 
-async def save(db, user_id: str, old: dict | None, restaurant_id: str, items: list):
+async def save(
+    db, user_id: str, old: dict | None, restaurant_id: str, items: list, key: str | None = None
+):
     """Write only if nobody changed the cart since it was read."""
     cart = {"_id": user_id, "restaurant_id": restaurant_id, "items": items}
     cart["version"] = uuid.uuid4().hex
+    applied = (old or {}).get("applied", []) + ([key] if key else [])
+    cart["applied"] = applied[-20:]
     unchanged = {"_id": user_id, "version": old["version"]} if old else None
     conflict = HTTPException(409, "Cart changed at the same time. Try again")
     if not items:
@@ -93,6 +99,9 @@ async def view_cart(user: User, db: Db, s: Config):
 
 @router.post("/carts/items")
 async def add_item(body: AddItem, user: User, db: Db, s: Config):
+    seen = await db.carts.find_one({"_id": user["_id"]})
+    if body.idempotency_key and seen and body.idempotency_key in seen.get("applied", []):
+        return view(seen, s)  # a retry of an addition that already happened
     dish = await orders.check_dish(db, s, user, body.dish_id)
     if set(body.exclude_allergens) & set(dish["allergens"]):
         raise HTTPException(409, f"{body.dish_id} contains an allergen you asked to avoid")
@@ -108,7 +117,10 @@ async def add_item(body: AddItem, user: User, db: Db, s: Config):
     line["unit_price_paise"] = dish["price_paise"]
     if line["quantity"] > MAX_QUANTITY:
         raise HTTPException(409, f"At most {MAX_QUANTITY} of one dish")
-    return view(await save(db, user["_id"], cart, dish["restaurant_id"], items), s)
+    saved = await save(
+        db, user["_id"], cart, dish["restaurant_id"], items, body.idempotency_key
+    )
+    return view(saved, s)
 
 
 @router.patch("/carts/items/{dish_id}")
@@ -133,9 +145,19 @@ async def preview(user: User, db: Db, s: Config, body: Preview | None = None):
 
 
 def public(order: dict) -> dict:
-    hidden = {"_id", "user_id", "next_at"}
+    hidden = {"_id", "user_id", "next_at", "confirmation_hash"}
     body = {k: v for k, v in order.items() if k not in hidden}
     return {"order_id": order["_id"], **body}
+
+
+@router.post("/orders/lookup")
+async def lookup(body: Place, user: User, db: Db):
+    """Did this confirmation create an order? For recovering from a lost reply; places nothing."""
+    digest = hashlib.sha256(body.confirmation_id.encode()).hexdigest()
+    query = {"user_id": user["_id"], "confirmation_hash": digest}
+    if order := await db.orders.find_one(query):
+        return public(order)
+    raise HTTPException(404, "No order was placed with this confirmation")
 
 
 @router.post("/orders", status_code=201)

@@ -122,3 +122,10 @@ This is its only database access.
 - `group_orders` holds an organiser, invite token, group budget and expiry. Each participant signs
   in and owns their own lines, checked against their own diet and allergies.
 - Only the organiser can preview and confirm the combined cart; a change voids the confirmation.
+
+## Reliability fixes before V2
+- Orders store a hash of their confirmation ID. After a lost reply, Genie looks the order up
+  instead of reporting failure; reusing a confirmation is still rejected.
+- If the model fails after tools ran, the turn is saved with a warning.
+- Cart additions accept an idempotency key, so a retry cannot add twice.
+- Genie forwards its correlation ID to MCP, linking logs across services.

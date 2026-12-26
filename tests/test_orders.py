@@ -163,3 +163,24 @@ def test_tracking_stream_pushes_changes_to_the_owner_only(api):
     cancel.join()
     seen = [json.loads(e[6:])["status"] for e in text.split("\n\n") if e.startswith("data:")]
     assert seen == ["PLACED", "CANCELLED"]
+
+
+def test_retried_addition_is_applied_once(api):
+    who = login(api)
+    body = {"dish_id": SAFE[0]["id"], "idempotency_key": "retry-1"}
+    for _ in range(2):
+        cart = api.post("/api/v1/carts/items", json=body, headers=who).json()
+    assert cart["items"][0]["quantity"] == 1
+    assert add(api, who, SAFE[0]).json()["items"][0]["quantity"] == 2
+
+
+def test_lookup_finds_only_the_owners_order(api):
+    who, stranger = login(api), login(api)
+    add(api, who, SAFE[0])
+    token = confirm(api, who)
+    body, url = {"confirmation_id": token}, "/api/v1/orders/lookup"
+    assert api.post(url, json=body, headers=who).status_code == 404
+    order = place(api, who, token).json()
+    assert "confirmation_hash" not in order
+    assert api.post(url, json=body, headers=who).json()["order_id"] == order["order_id"]
+    assert api.post(url, json=body, headers=stranger).status_code == 404

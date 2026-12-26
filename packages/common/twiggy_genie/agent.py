@@ -1,9 +1,11 @@
 """LangGraph loop: model -> MCP tools -> model. The model can preview orders, never place them."""
 import json
 import time
+import uuid
 from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
+from twiggy_common.llm import LLMError
 
 HIDDEN = {"place_order"}
 CART_CHANGES = {"add_to_cart", "update_cart_item"}
@@ -81,9 +83,19 @@ def build(router, mcp, tools: list[dict], profile: dict, max_steps: int, emit=No
     }
 
     async def model(state: State) -> dict[str, Any]:
-        done = await router.complete(
-            [system, *state["messages"]], offered, on_text=on_text if emit else None
-        )
+        try:
+            done = await router.complete(
+                [system, *state["messages"]], offered, on_text=on_text if emit else None
+            )
+        except LLMError:
+            if not state["trace"]:
+                raise  # nothing has happened yet, so failing the request is accurate
+            # Tools already ran: keep the turn so the history matches the cart.
+            note = (
+                "The language model became unavailable before I finished. "
+                "Some changes may have been made, so check your cart."
+            )
+            return {"messages": [*state["messages"], {"role": "assistant", "content": note}]}
         used = state["usage"]
 
         def add(key: str, value: int | None):
@@ -118,6 +130,8 @@ def build(router, mcp, tools: list[dict], profile: dict, max_steps: int, emit=No
                     args["exclude_allergens"] = sorted(
                         set(args.get("exclude_allergens") or []) | set(avoid)
                     )
+                if name == "add_to_cart":
+                    args["idempotency_key"] = uuid.uuid4().hex  # same key on any retry
                 ok, data = await mcp(name, args)
             if ok and name == "preview_order":
                 pending = data

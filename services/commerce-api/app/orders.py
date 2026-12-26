@@ -157,6 +157,7 @@ async def place(db, s: Settings, user: dict, token: str) -> dict:
         at = datetime.now(UTC)
         order |= {
             "_id": f"ORD-{uuid.uuid4().hex[:12]}",
+            "confirmation_hash": hashlib.sha256(token.encode()).hexdigest(),
             "user_id": user["_id"],
             "status": FLOW[0],
             "history": [{"status": FLOW[0], "at": at}],

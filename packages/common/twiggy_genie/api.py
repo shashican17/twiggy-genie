@@ -15,6 +15,7 @@ from mcp.client.streamable_http import streamable_http_client
 from pydantic import BaseModel, ConfigDict, Field
 from twiggy_common.config import Settings, get_settings
 from twiggy_common.llm import LLMError, Router, configured
+from twiggy_common.logging import correlation_id
 from twiggy_common.ratelimit import enforce
 
 from twiggy_genie.agent import build, trim
@@ -63,7 +64,10 @@ def llm(request: Request) -> Router:
 @asynccontextmanager
 async def tool_session(s: Settings, authorization: str):
     async with (
-        httpx2.AsyncClient(headers={"authorization": authorization}, timeout=30) as http,
+        httpx2.AsyncClient(
+            headers={"authorization": authorization, "x-correlation-id": correlation_id.get()},
+            timeout=30,
+        ) as http,
         Client(streamable_http_client(s.mcp_server_url, http_client=http)) as client,
     ):
 
@@ -211,6 +215,27 @@ async def one_chat(conversation_id: str, me: User, request: Request):
     return {"turns": turns, "pending_order": found["pending"]}
 
 
+async def placed_order(s: Settings, me: dict, confirmation_id: str) -> dict | None:
+    """Ask the Commerce API directly. If it cannot answer, never claim the order failed."""
+    try:
+        async with httpx.AsyncClient(base_url=s.commerce_api_url, timeout=10) as http:
+            res = await http.post(
+                "/api/v1/orders/lookup",
+                json={"confirmation_id": confirmation_id},
+                headers={
+                    "authorization": me["authorization"],
+                    "x-correlation-id": correlation_id.get(),
+                },
+            )
+        if res.status_code == 404:
+            return None
+        return res.raise_for_status().json()
+    except httpx.HTTPError:
+        raise HTTPException(
+            503, "I could not verify whether the order was placed. Check Orders before retrying"
+        ) from None
+
+
 @router.post("/chat/{conversation_id}/confirm")
 async def confirm(conversation_id: str, body: Confirm, me: User, request: Request, s: Config):
     """The only path to place_order, called when the user presses Confirm."""
@@ -219,8 +244,14 @@ async def confirm(conversation_id: str, body: Confirm, me: User, request: Reques
     pending = old["pending"]
     if not pending or pending["confirmation_id"] != body.confirmation_id:
         raise HTTPException(409, "That preview is no longer current")
-    async with tool_session(s, me["authorization"]) as (call, _):
-        ok, data = await call("place_order", {"confirmation_id": body.confirmation_id})
+    try:
+        async with tool_session(s, me["authorization"]) as (call, _):
+            ok, data = await call("place_order", {"confirmation_id": body.confirmation_id})
+    except Exception:
+        log.warning("place_order reply lost", exc_info=True)
+        ok, data = False, "the ordering service did not reply"
+    if not ok and (order := await placed_order(s, me, body.confirmation_id)):
+        ok, data = True, order  # it was placed; only the reply was lost
     follow_up = None
     if ok and data.get("requires_additional_confirmation"):
         follow_up = pending | data

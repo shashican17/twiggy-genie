@@ -38,7 +38,8 @@ async def record(context: Context, name: str, ms: int, error: str | None) -> Non
                 "ok": error is None,
                 "latency_ms": ms,
                 "error": error,
-                "correlation_id": correlation_id.get(),
+                "correlation_id": (context.headers or {}).get("x-correlation-id")
+                or correlation_id.get(),
                 "at": at,
                 "expires_at": at + timedelta(days=30),
             }
@@ -128,7 +129,7 @@ async def call(ctx: Context, method: str, path: str, **kwargs) -> Any:
     """Forward the caller's own token, so commerce-api enforces ownership."""
     headers = {
         "authorization": (ctx.headers or {}).get("authorization", ""),
-        "x-correlation-id": correlation_id.get(),
+        "x-correlation-id": (ctx.headers or {}).get("x-correlation-id") or correlation_id.get(),
     }
     if "params" in kwargs:
         kwargs["params"] = {k: v for k, v in kwargs["params"].items() if v is not None}
@@ -224,10 +225,12 @@ async def add_to_cart(
     dish_id: DishId,
     quantity: Annotated[int, Field(ge=1, le=50)] = 1,
     exclude_allergens: list[Allergen] | None = None,
+    idempotency_key: Annotated[str, Field(max_length=64)] | None = None,
 ) -> Cart:
     """Add a dish. Rejected if it breaks diet, allergen, city or opening-hours rules."""
     body = {"dish_id": dish_id, "quantity": quantity}
     body["exclude_allergens"] = exclude_allergens or []
+    body["idempotency_key"] = idempotency_key
     return await call(ctx, "POST", "/api/v1/carts/items", json=body)
 
 
