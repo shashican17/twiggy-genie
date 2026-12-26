@@ -17,14 +17,15 @@ type Memory = { usual_dishes: Usual[]; ignored_dish_ids: string[] };
 type Props = {
   token: string;
   disabled: boolean;
+  tab: string; // "" is the chat view
+  onTab: (tab: string) => void;
   onOpen: (id: string, turns: Turn[], pending: Preview | null) => void;
 };
 
 const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
 const ALLERGENS = ["dairy", "egg", "gluten", "peanut", "shellfish", "soy", "tree_nut"];
 
-export default function Panel({ token, disabled, onOpen }: Props) {
-  const [tab, setTab] = useState("");
+export default function Panel({ token, disabled, tab, onTab, onOpen }: Props) {
   const [chats, setChats] = useState<Chat[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -45,8 +46,7 @@ export default function Panel({ token, disabled, onOpen }: Props) {
 
   const show = (name: string) =>
     act(async () => {
-      if (tab === name) return setTab("");
-      setTab(name);
+      onTab(name === "Chat" ? "" : name);
       if (name === "Chats") setChats(await call<Chat[]>("/agent/chats", token));
       if (name === "Orders") await loadOrders();
       if (name === "Profile") {
@@ -57,9 +57,10 @@ export default function Panel({ token, disabled, onOpen }: Props) {
 
   return (
     <nav className="mt-2">
-      {["Chats", "Orders", "Profile"].map((name) => (
-        <button key={name} aria-expanded={tab === name} disabled={disabled}
-          className={tab === name ? "bg-slip" : ""} onClick={() => show(name)}>
+      {["Chat", "Chats", "Orders", "Profile"].map((name) => (
+        <button key={name} aria-current={(tab || "Chat") === name ? "page" : undefined}
+          disabled={disabled} className={(tab || "Chat") === name ? "bg-slip" : ""}
+          onClick={() => show(name)}>
           {name}
         </button>
       ))}
@@ -74,7 +75,7 @@ export default function Panel({ token, disabled, onOpen }: Props) {
                 const past = await call<{ turns: Turn[]; pending_order: Preview | null }>(
                   `/agent/chats/${c.id}`, token);
                 onOpen(c.id, past.turns, past.pending_order);
-                setTab("");
+                onTab("");
               })}>
                 {c.title}
               </button>

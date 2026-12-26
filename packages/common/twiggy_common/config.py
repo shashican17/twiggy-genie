@@ -63,6 +63,8 @@ class Settings(BaseSettings):
     chat_rate_limit_per_minute: int = Field(20, gt=0)
     sentry_dsn: SecretStr = SecretStr("")
 
+    google_client_id: str = ""  # public; no client secret is used
+
     @model_validator(mode="after")
     def no_fake_clock_in_production(self):
         if self.app_env == "production" and self.clock_override:

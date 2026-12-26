@@ -28,11 +28,13 @@ export default function Page() {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState("");
   const [live, setLive] = useState({ text: "", steps: [] as string[] });
   const abort = useRef<(() => void) | null>(null);
 
   const signOut = useCallback(() => {
     saveSession(null);
+    setTab("");
     setToken("");
     setTurns([]);
     setConversation(undefined);
@@ -144,21 +146,24 @@ export default function Page() {
         <header className="flex items-center justify-between">
           <h1 className="text-2xl font-extrabold text-leaf">Genie</h1>
           <div>
-            <button onClick={() => { setConversation(undefined); setTurns([]); setPreview(null); }}
+            <button onClick={() => { setConversation(undefined); setTurns([]); setPreview(null); setTab(""); }}
               disabled={busy}>
               New chat
             </button>
             <button onClick={signOut}>Sign out</button>
           </div>
         </header>
+        <Panel token={token} disabled={busy} tab={tab} onTab={setTab}
+          onOpen={(id, past, pending) => {
+            setConversation(id);
+            setTurns(past);
+            setPreview(pending);
+          }} />
+        {/* Hidden rather than removed, so a draft and live trackers survive switching views. */}
+        <div className={tab ? "hidden" : "flex flex-1 flex-col"}>
         <Weather token={token} />
         <Meal token={token} onPick={setText} />
         <ForYou token={token} onPick={setText} />
-        <Panel token={token} disabled={busy} onOpen={(id, past, pending) => {
-          setConversation(id);
-          setTurns(past);
-          setPreview(pending);
-        }} />
         <div className="flex-1 space-y-4 py-4" aria-live="polite">
           {!turns.length && <p>Try “a spicy dosa under ₹300”.</p>}
           {turns.map((turn, n) => (
@@ -197,6 +202,7 @@ export default function Page() {
             placeholder="What would you like to eat?" onChange={(e) => setText(e.target.value)} />
           <button className="bg-leaf text-white" disabled={busy || !text.trim()}>Send</button>
         </form>
+        </div>
       </section>
       <Slip cart={cart} preview={preview} busy={busy} onConfirm={confirm}
         onBack={() => setPreview(null)} />

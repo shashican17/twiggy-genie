@@ -110,3 +110,15 @@ This is its only database access.
 - `/api/v1/recommendations` scores orderable dishes within the profile budget: repeat orders, own
   ratings (per order), restaurant, cuisine, time of day and usual spend. Each result lists why.
 - Exposed as `get_recommendations` (MCP). Delivered orders can be rated 1 to 5.
+
+## Google sign-in (Milestone 20)
+- The browser gets a Google ID token; commerce-api checks signature, audience, issuer, expiry and
+  verified email, then issues Twiggy's own session.
+- Users are matched by Google `sub`. A password account with the same email is never merged
+  automatically; it is linked only from a signed-in session.
+- First-time users must state diet, allergies and budget. ID-token nonces are not checked.
+
+## Future: group ordering (not implemented)
+- `group_orders` holds an organiser, invite token, group budget and expiry. Each participant signs
+  in and owns their own lines, checked against their own diet and allergies.
+- Only the organiser can preview and confirm the combined cart; a change voids the confirmation.

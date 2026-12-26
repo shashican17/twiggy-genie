@@ -7,6 +7,7 @@ from twiggy_common.config import get_settings
 
 from app.account_routes import router as accounts
 from app.accounts import ensure_indexes
+from app.google import router as google
 from app.meals import router as meals
 from app.order_routes import router as orders
 from app.orders import run_simulator
@@ -46,3 +47,4 @@ app.include_router(preferences)
 app.include_router(weather)
 app.include_router(meals)
 app.include_router(recommend)
+app.include_router(google)
