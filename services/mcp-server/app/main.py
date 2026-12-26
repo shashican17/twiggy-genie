@@ -178,6 +178,9 @@ async def search_restaurants(
 async def search_dishes(
     ctx: Context,
     q: str | None = None,
+    query: Annotated[str, Field(max_length=200)] | None = None,
+    similar_to: Annotated[str, Field(max_length=100)] | None = None,
+    milder: bool = False,
     cuisine: str | None = None,
     restaurant_id: RestaurantId | None = None,
     max_total_rupees: Rupees | None = None,
@@ -192,7 +195,9 @@ async def search_dishes(
     q matches words in the dish NAME only (e.g. "dosa"), never descriptions like "light" or
     "lunch". max_total_rupees includes delivery and tax for one portion. Put allergies the user
     mentions in exclude_allergens. Results include restaurant_name and eta_minutes, so no
-    restaurant search is needed for them.
+    restaurant search is needed for them. For descriptions or moods use query (natural
+    language, ranked by relevance). For "like butter chicken" use similar_to, with milder=true
+    for less spicy.
     """
     me = await call(ctx, "GET", "/api/v1/users/me")
     params = {
@@ -200,6 +205,9 @@ async def search_dishes(
         "diet": me["diet"],
         "exclude_allergens": sorted(set(me["allergens"]) | set(exclude_allergens or [])),
         "q": q,
+        "query": query,
+        "similar_to": similar_to,
+        "milder": milder,
         "cuisine": cuisine,
         "restaurant_id": restaurant_id,
         "max_total_paise": max_total_rupees * 100 if max_total_rupees else None,

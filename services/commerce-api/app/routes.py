@@ -1,12 +1,13 @@
 from statistics import median
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from twiggy_common.config import Settings, get_settings
 
 from app.domain import availability, centroid, dish_allowed, eta_minutes, now
 from app.orders import price
 from app.repository import CatalogRepository, get_repository
+from app.search import DESCRIPTIONS, base, rank
 from app.untrusted import sanitise
 
 router = APIRouter(prefix="/api/v1")
@@ -107,11 +108,44 @@ async def menu(restaurant_id: str, repo: Repo, s: Config):
     return {"restaurant": restaurant, "dishes": await repo.dishes([restaurant_id])}
 
 
+async def by_relevance(
+    request, repo, s, items, ids, query, similar_to, milder, limit, offset
+) -> dict:
+    """Order already-filtered dishes by hybrid relevance, at most two of each kind."""
+    anchor = None
+    if similar_to:
+        wanted = similar_to.casefold()
+        anchor = next((n for n in DESCRIPTIONS if wanted in n.casefold()), None)
+        query = query or (None if anchor else similar_to)
+    scores, semantic = await rank(getattr(request.app.state, "db", None), s, query, anchor)
+    if anchor:
+        items = [d for d in items if base(d["name"]) != anchor]
+        if milder:
+            spice = [d["spice_level"] for d in await repo.dishes(ids) if base(d["name"]) == anchor]
+            if spice:
+                items = [d for d in items if d["spice_level"] < median(spice)]
+    ranked = sorted(
+        (d | {"relevance": scores[base(d["name"])]} for d in items if base(d["name"]) in scores),
+        key=lambda d: (-d["relevance"], -d["rating"], d["total_for_one_paise"], d["id"]),
+    )
+    seen: dict[str, int] = {}
+    varied = []
+    for dish in ranked:
+        seen[base(dish["name"])] = seen.get(base(dish["name"]), 0) + 1
+        if seen[base(dish["name"])] <= 2:
+            varied.append(dish)
+    return page(varied, limit, offset) | {"semantic": semantic}
+
+
 @router.get("/dishes")
 async def search_dishes(
     repo: Repo,
     s: Config,
+    request: Request,
     city: str,
+    query: Annotated[str | None, Query(max_length=200)] = None,
+    similar_to: Annotated[str | None, Query(max_length=100)] = None,
+    milder: bool = False,
     q: str | None = None,
     restaurant_id: str | None = None,
     cuisine: str | None = None,
@@ -170,4 +204,8 @@ async def search_dishes(
     ]
     if max_eta_minutes is not None:
         items = [d for d in items if d["eta_minutes"] <= max_eta_minutes]
+    if query or similar_to:
+        return await by_relevance(
+            request, repo, s, items, list(places), query, similar_to, milder, limit, offset
+        )
     return page(sorted(items, key=lambda d: (-d["rating"], d["price_paise"])), limit, offset)

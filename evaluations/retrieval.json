@@ -1,0 +1,85 @@
+{
+ "something similar to butter chicken": [
+  "Butter Chicken",
+  "Paneer Butter Masala",
+  "Kadai Paneer",
+  "Chettinad Chicken"
+ ],
+ "creamy mild curry": [
+  "Butter Chicken",
+  "Paneer Butter Masala",
+  "Dal Makhani"
+ ],
+ "something sweet and cold": [
+  "Fruit Custard",
+  "Rasmalai"
+ ],
+ "warm dessert": [
+  "Gulab Jamun",
+  "Chocolate Brownie"
+ ],
+ "healthy high protein meal": [
+  "Grilled Chicken Bowl",
+  "Paneer Tikka Salad",
+  "Sprouts Chaat"
+ ],
+ "light and easy on the stomach": [
+  "Millet Khichdi",
+  "Idli Sambar",
+  "Rava Upma",
+  "Quinoa Salad",
+  "Lemon Rice"
+ ],
+ "hot street snack": [
+  "Vada Pav",
+  "Pav Bhaji",
+  "Pani Puri",
+  "Bhel Puri",
+  "Dabeli",
+  "Medu Vada"
+ ],
+ "seafood": [
+  "Prawn Curry",
+  "Fish Fry",
+  "Crab Masala"
+ ],
+ "chinese noodles or rice": [
+  "Veg Hakka Noodles",
+  "Egg Fried Rice",
+  "Schezwan Fried Rice"
+ ],
+ "south indian breakfast": [
+  "Idli Sambar",
+  "Rava Upma",
+  "Masala Dosa",
+  "Medu Vada",
+  "Mysore Masala Dosa"
+ ],
+ "very spicy food": [
+  "Schezwan Fried Rice",
+  "Chettinad Chicken",
+  "Mysore Masala Dosa",
+  "Kung Pao Chicken"
+ ],
+ "aromatic rice with meat": [
+  "Hyderabadi Chicken Biryani",
+  "Mutton Biryani"
+ ],
+ "comfort food for a rainy day": [
+  "Pav Bhaji",
+  "Medu Vada",
+  "Millet Khichdi",
+  "Vada Pav"
+ ],
+ "kuch meetha chahiye": [
+  "Gulab Jamun",
+  "Rasmalai",
+  "Fruit Custard",
+  "Chocolate Brownie",
+  "Peanut Chikki"
+ ],
+ "a full meal": [
+  "Veg Thali",
+  "Chole Bhature"
+ ]
+}

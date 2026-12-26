@@ -129,3 +129,17 @@ This is its only database access.
 - If the model fails after tools ran, the turn is saved with a warning.
 - Cart additions accept an idempotency key, so a retry cannot add twice.
 - Genie forwards its correlation ID to MCP, linking logs across services.
+
+## Hybrid search (V2 Milestone 1)
+`GET /api/v1/dishes` and `search_dishes` take `query`, `similar_to` and `milder`.
+
+```
+hard filters (city, open, diet, allergens, price, spice, rating, ETA)
+   -> BM25 over descriptions  +  embedding cosine (or Atlas $vectorSearch)
+   -> reciprocal rank fusion  -> at most two of each dish
+```
+- Descriptions for the 46 dish names are written for this project (`app/descriptions.json`); the
+  dataset is unchanged. Vectors are stored in `search_vectors`, keyed by model and text.
+- Without a key, index or working embeddings API, search is keyword-only (`semantic: false`).
+- Qdrant was not added: 46 vectors need no separate database, and `mongot` would require a newer
+  MongoDB locally. The Atlas path is untested here.

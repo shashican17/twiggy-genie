@@ -65,6 +65,9 @@ class Settings(BaseSettings):
 
     google_client_id: str = ""  # public; no client secret is used
 
+    embedding_model: str = "text-embedding-3-small"
+    vector_backend: Literal["memory", "atlas"] = "memory"
+
     @model_validator(mode="after")
     def no_fake_clock_in_production(self):
         if self.app_env == "production" and self.clock_override:
