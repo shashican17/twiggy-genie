@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.account_routes import Config, Db
 from app.domain import dish_allowed
 from app.order_routes import User
+from app.tenancy import dataset_of
 
 router = APIRouter(prefix="/api/v1/users/me/preferences")
 
@@ -25,7 +26,7 @@ async def summarise(db, s, user: dict) -> dict:
     stored = await db.user_preferences.find_one({"_id": user["_id"]}) or {}
     ignored = set(stored.get("ignored_dish_ids") or [])
     orders = await db.orders.find(
-        {"user_id": user["_id"], "status": {"$ne": "CANCELLED"}}
+        {"user_id": user["_id"], "status": {"$ne": "CANCELLED"}, "dataset_id": dataset_of(db)}
     ).to_list()
     times, restaurants_count = Counter(), Counter()
     for order in orders:

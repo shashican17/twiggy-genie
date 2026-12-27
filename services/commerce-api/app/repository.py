@@ -1,4 +1,8 @@
-from fastapi import Request
+from typing import Annotated
+
+from fastapi import Depends
+
+from app.account_routes import database
 
 
 class CatalogRepository:
@@ -13,5 +17,5 @@ class CatalogRepository:
         return await self.db.dishes.find(query, {"_id": 0}).sort("id").to_list()
 
 
-def get_repository(request: Request) -> CatalogRepository:
-    return CatalogRepository(request.app.state.db)
+def get_repository(db: Annotated[object, Depends(database)]) -> CatalogRepository:
+    return CatalogRepository(db)

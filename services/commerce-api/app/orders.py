@@ -12,6 +12,7 @@ from pymongo import ReturnDocument
 from twiggy_common.config import Settings
 
 from app.domain import availability, dish_allowed, eta_minutes, now
+from app.tenancy import dataset_of
 
 log = logging.getLogger("twiggy")
 FLOW = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"]
@@ -159,6 +160,7 @@ async def place(db, s: Settings, user: dict, token: str) -> dict:
             "_id": f"ORD-{uuid.uuid4().hex[:12]}",
             "confirmation_hash": hashlib.sha256(token.encode()).hexdigest(),
             "user_id": user["_id"],
+            "dataset_id": dataset_of(db),
             "status": FLOW[0],
             "history": [{"status": FLOW[0], "at": at}],
             "created_at": at,

@@ -152,3 +152,13 @@ open restaurants in city -> diet, allergen, budget, spice, forgotten and dislike
 - Weights are overridable with `RECOMMENDATION_WEIGHTS`. Feedback is per dish, and liking or
   disliking also nudges other dishes of the same name.
 - Weather adds points only when available. It is a heuristic ranker, not a trained model.
+
+## Uploaded datasets
+- `.xlsx`, `.csv`, `.json` or `.zip` (5 MB, 10,000 rows). A model suggests the column mapping from
+  headers and three sample rows, which are sent to your LLM provider; the user confirms it.
+- Each dataset has its own restaurant and dish collections and can be shared by code. Switching
+  empties the cart and moves the profile to the data's city until you switch back.
+- Blank or unrecognised allergens are "unknown" and hidden from users with allergies. Write `none`
+  for no allergens. Instruction-like names are skipped.
+- Missing values: hours 10:00-23:00, preparation 20 minutes. A location is taken from the built-in
+  city if the file has none. Semantic search applies to the built-in data only.

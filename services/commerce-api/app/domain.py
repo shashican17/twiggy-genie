@@ -46,4 +46,5 @@ def dish_allowed(dish: dict, diet: str | None, excluded: set[str]) -> bool:
         return False
     if diet == "jain":
         return dish.get("jain_friendly") is True
-    return diet is None or dish["veg_type"] in DIET_TYPES[diet]
+    # "nonveg" is no restriction, so dishes of unknown type stay visible to those users.
+    return diet in (None, "nonveg") or dish["veg_type"] in DIET_TYPES[diet]

@@ -8,6 +8,7 @@ from app.domain import availability, centroid, dish_allowed, eta_minutes, now
 from app.orders import price
 from app.repository import CatalogRepository, get_repository
 from app.search import DESCRIPTIONS, base, rank
+from app.tenancy import dataset_of
 from app.untrusted import sanitise
 
 router = APIRouter(prefix="/api/v1")
@@ -117,7 +118,14 @@ async def by_relevance(
         wanted = similar_to.casefold()
         anchor = next((n for n in DESCRIPTIONS if wanted in n.casefold()), None)
         query = query or (None if anchor else similar_to)
-    scores, semantic = await rank(getattr(request.app.state, "db", None), s, query, anchor)
+    if dataset_of(getattr(repo, "db", None)):
+        asked = (query or similar_to).casefold().split()
+        scores = {base(d["name"]): 1.0 for d in items
+                  if any(w in d["name"].casefold() for w in asked)}
+        semantic = False
+    else:
+        db = getattr(request.app.state, "db", None)
+        scores, semantic = await rank(db, s, query, anchor)
     if anchor:
         items = [d for d in items if base(d["name"]) != anchor]
         if milder:

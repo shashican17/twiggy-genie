@@ -1,0 +1,6 @@
+{
+ "max_drop": {"success_rate": 0.1, "partial_success": 0.1, "tool_selection_accuracy": 0.1,
+              "tool_argument_accuracy": 0.15, "p5": 0.02, "r5": 0.02, "ndcg5": 0.02},
+ "max_increase_ratio": {"latency_p95_ms": 1.5, "cost_usd": 1.5},
+ "max_error_rate": 0.1
+}

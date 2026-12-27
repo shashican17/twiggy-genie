@@ -19,7 +19,7 @@ export default function Cards({ trace, disabled, onPick }: Props) {
           <p className="font-semibold">{d.name}</p>
           <p>{rupees(d.price_paise)}, rated {d.rating}</p>
           <p className="text-sm text-ink/70">
-            {d.veg_type}. Listed allergens: {d.allergens.join(", ") || "none"}
+            {d.veg_type}. Listed allergens: {d.allergens ? d.allergens.join(", ") || "none" : "unknown"}
           </p>
           <button className="mt-1 border border-leaf text-leaf" disabled={disabled}
             onClick={() => onPick(`Add ${d.name} (${d.id}) to my cart`)}>

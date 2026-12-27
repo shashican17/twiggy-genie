@@ -1,0 +1,41 @@
+# Calls real models, so it costs money and uses quota. Needs repository secrets.
+name: live-eval
+on:
+  workflow_dispatch:
+    inputs:
+      provider: {type: choice, options: [openai, gemini, groq], default: openai}
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    env:
+      PROVIDER: ${{ inputs.provider }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e ".[dev]"
+      - name: Write .env
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          cp .env.example .env
+          {
+            echo "JWT_SECRET=$(openssl rand -hex 32)"
+            echo "CLOCK_OVERRIDE=2026-12-22T13:00:00+05:30"
+            echo "OPENAI_API_KEY=$OPENAI_API_KEY"
+            echo "GEMINI_API_KEY=$GEMINI_API_KEY"
+            echo "GROQ_API_KEY=$GROQ_API_KEY"
+            echo "OPENAI_MODEL=${{ vars.OPENAI_MODEL }}"
+            echo "GEMINI_MODEL=${{ vars.GEMINI_MODEL }}"
+            echo "GROQ_MODEL=${{ vars.GROQ_MODEL }}"
+          } >> .env
+      - run: docker compose up -d --build --wait
+      - run: python scripts/seed.py
+      - run: python scripts/index_search.py
+      - run: python evaluations/harness.py --provider "$PROVIDER" --delay 5
+      - run: python evaluations/regression.py report "$(ls -t evaluations/results/*-intents.json | head -1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: evaluation, path: evaluations/results}

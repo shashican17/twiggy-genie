@@ -11,6 +11,7 @@ from app.meals import period
 from app.order_routes import User
 from app.orders import price
 from app.search import base
+from app.tenancy import dataset_of
 from app.weather import IDEAS
 from app.weather import current as current_weather
 
@@ -105,7 +106,7 @@ async def recommendations(user: User, db: Db, s: Config):
     zone, at = ZoneInfo(s.timezone), now(s)
     stored = await db.user_preferences.find_one({"_id": user["_id"]}) or {}
     orders = await db.orders.find(
-        {"user_id": user["_id"], "status": {"$ne": "CANCELLED"}}
+        {"user_id": user["_id"], "status": {"$ne": "CANCELLED"}, "dataset_id": dataset_of(db)}
     ).to_list()
     times, stars, this_period, restaurants = Counter(), {}, set(), Counter()
     for order in orders:

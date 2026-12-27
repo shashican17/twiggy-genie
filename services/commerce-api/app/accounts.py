@@ -38,7 +38,7 @@ async def ensure_indexes(db) -> None:
     await db.sessions.create_index("used_hashes")
     await db.orders.create_index([("user_id", 1), ("created_at", -1)])
     await db.orders.create_index([("status", 1), ("next_at", 1)])
-    for name in ("sessions", "rate_limits", "confirmations", "tool_execution_logs"):
+    for name in ("sessions", "rate_limits", "confirmations", "dataset_uploads", "tool_execution_logs"):
         await db[name].create_index("expires_at", expireAfterSeconds=0)
 
 

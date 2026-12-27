@@ -11,6 +11,7 @@ from twiggy_common.config import Settings, get_settings
 
 from app import accounts
 from app.domain import centroid
+from app.tenancy import ALLERGENS, Scoped
 
 router = APIRouter()
 Config = Annotated[Settings, Depends(get_settings)]
@@ -73,8 +74,15 @@ class EvalRequest(Strict):
     budget: Budget
 
 
-def database(request: Request):
-    return request.app.state.db
+async def database(request: Request):
+    """The catalogue the caller has switched to; the built-in one otherwise."""
+    db = request.app.state.db
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    if scheme.lower() != "bearer":
+        return Scoped(db, None)
+    claims = await accounts.authenticate(db, get_settings(), token)
+    user = await db.users.find_one({"_id": claims["sub"]}, {"active_dataset": 1})
+    return Scoped(db, (user or {}).get("active_dataset"))
 
 
 Db = Annotated[object, Depends(database)]
@@ -96,9 +104,7 @@ async def limit(request: Request, db, per_minute: int) -> None:
 
 async def check_allergens(db, values: list[str]) -> list[str]:
     """Reject unknown names: a typo such as 'peanuts' would silently disable protection."""
-    known = set(await db.dishes.distinct("allergens"))
-    if not known:
-        raise HTTPException(503, "Catalogue is not seeded")
+    known = ALLERGENS
     cleaned = sorted({v.casefold() for v in values})
     if set(cleaned) - known:
         raise HTTPException(422, f"Unknown allergen. Allowed: {', '.join(sorted(known))}")

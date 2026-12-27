@@ -103,7 +103,7 @@ async def add_item(body: AddItem, user: User, db: Db, s: Config):
     if body.idempotency_key and seen and body.idempotency_key in seen.get("applied", []):
         return view(seen, s)  # a retry of an addition that already happened
     dish = await orders.check_dish(db, s, user, body.dish_id)
-    if set(body.exclude_allergens) & set(dish["allergens"]):
+    if set(body.exclude_allergens) & set(dish["allergens"] or []):
         raise HTTPException(409, f"{body.dish_id} contains an allergen you asked to avoid")
     cart = await db.carts.find_one({"_id": user["_id"]})
     if cart and cart["restaurant_id"] != dish["restaurant_id"]:

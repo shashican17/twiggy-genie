@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { call, Preview, rupees, Turn } from "./api";
+import Data from "./Data";
 import GoogleButton from "./GoogleButton";
 import Tracker from "./Tracker";
 
@@ -57,7 +58,7 @@ export default function Panel({ token, disabled, tab, onTab, onOpen }: Props) {
 
   return (
     <nav className="mt-2">
-      {["Chat", "Chats", "Orders", "Profile"].map((name) => (
+      {["Chat", "Chats", "Orders", "Data", "Profile"].map((name) => (
         <button key={name} aria-current={(tab || "Chat") === name ? "page" : undefined}
           disabled={disabled} className={(tab || "Chat") === name ? "bg-slip" : ""}
           onClick={() => show(name)}>
@@ -200,6 +201,7 @@ export default function Panel({ token, disabled, tab, onTab, onOpen }: Props) {
           })} />
         </section>
       )}
+      {tab === "Data" && <Data token={token} />}
     </nav>
   );
 }
